@@ -1,0 +1,152 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CPA-Safe Instagram UA Generator</title>
+<style>
+:root{--bg:#1a0a2b;--card:#220f3d;--accent:#9b5de5;--accent2:#f15bb5;--muted:#c2b9d2;--radius:16px;font-family:'Inter',sans-serif;}
+*{box-sizing:border-box;}
+body{margin:0;min-height:100vh;background:linear-gradient(135deg,#1a0a2b,#220f3d);color:#fff;display:flex;align-items:center;justify-content:center;padding:16px;}
+.wrap{max-width:980px;width:100%;background:linear-gradient(180deg,#220f3d,#1b0b2c);border-radius:var(--radius);padding:24px;box-shadow:0 35px 90px rgba(155,93,229,0.3);border:1px solid rgba(255,255,255,0.08);}
+header{display:flex;align-items:center;gap:16px;margin-bottom:20px;flex-wrap:wrap;}
+.logo{width:64px;height:64px;border-radius:var(--radius);display:grid;place-items:center;background:linear-gradient(135deg,var(--accent2),var(--accent));font-weight:900;color:#fff;font-size:22px;text-transform:uppercase;}
+h1{margin:0;font-size:24px;font-weight:700;}
+p.lead{color:var(--muted);margin:6px 0 0;font-size:14px;line-height:1.4;}
+.controls{display:flex;gap:12px;flex-wrap:wrap;margin-top:16px;}
+label{font-size:13px;color:var(--muted);display:block;margin-bottom:6px;}
+input[type=number], select{background:#2b1a3a;border:1px solid rgba(255,255,255,0.05);color:#fff;padding:10px;border-radius:14px;min-width:160px;flex:1;}
+button{background:linear-gradient(90deg,var(--accent2),var(--accent));color:#fff;padding:12px 18px;border-radius:14px;border:none;font-weight:700;cursor:pointer;transition:0.3s;flex:1;}
+button:hover{transform:translateY(-2px);}
+button.secondary{background:#f15bb5;color:#fff;}
+.preview{margin-top:16px;background:#1c0c2f;padding:14px;border-radius:14px;border:1px solid rgba(255,255,255,0.05);max-height:380px;overflow:auto;font-family:monospace;font-size:13px;white-space:pre-wrap;}
+.row{display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap;}
+footer{margin-top:18px;font-size:12px;color:var(--muted);text-align:center;}
+footer a{color:var(--accent2);text-decoration:none;}
+footer a:hover{color:var(--accent);}
+.form-group{display:flex;flex-direction:column;flex:1;min-width:120px;}
+@media (max-width:720px){.controls{flex-direction:column}.row{flex-direction:column;align-items:stretch}input[type=number], select, button{width:100%; flex:none;}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="logo">IG</div>
+  <div>
+    <h1>CPA-Safe Instagram UA Generator</h1>
+    <p class="lead">Generate realistic Android Instagram UAs for CPA self-click / lead. Blank-line separated.</p>
+  </div>
+</header>
+
+<div class="controls">
+  <div class="form-group">
+    <label for="quantity">Quantity (max 5000)</label>
+    <input id="quantity" type="number" min="1" max="5000" value="5">
+  </div>
+  <div class="form-group">
+    <label for="deviceFilter">Device Filter</label>
+    <select id="deviceFilter">
+      <option value="any">Any device</option>
+      <option value="samsung">Samsung</option>
+      <option value="google">Google</option>
+      <option value="motorola">Motorola</option>
+      <option value="xiaomi">Xiaomi</option>
+      <option value="oneplus">OnePlus</option>
+    </select>
+  </div>
+  <div class="form-group">
+    <label for="langOnly">Locale</label>
+    <select id="langOnly">
+      <option value="any">Any (en_US / en_GB / en_CA)</option>
+      <option value="en_US">en_US</option>
+      <option value="en_GB">en_GB</option>
+      <option value="en_CA">en_CA</option>
+    </select>
+  </div>
+  <div style="display:flex;gap:10px;align-items:end;flex:1;flex-wrap:wrap">
+    <button id="generateBtn">Generate</button>
+    <button id="downloadBtn" class="secondary">Download .txt</button>
+  </div>
+</div>
+
+<div class="row">
+  <div style="flex:1">
+    <label>Preview / Generated UAs</label>
+    <div id="preview" class="preview"></div>
+  </div>
+</div>
+
+<footer>© 2025 Abdullah Hanif (CPA EXPERT) • <a href="https://wa.me/923480483283" target="_blank">WhatsApp</a> • <a href="https://t.me/Akashaking" target="_blank">Telegram</a></footer>
+</div>
+
+<script>
+function randInt(min,max){return min+Math.floor(crypto.getRandomValues(new Uint32Array(1))[0]/2**32*(max-min+1));}
+function choice(arr){return arr[randInt(0,arr.length-1)];}
+
+const devices=[
+  {group:"samsung",model_code:"SM-S918U",dpi_list:[500,600],resolution:"1440x3088",min_android_version:13},
+  {group:"google",model_code:"Pixel 9 Pro XL",dpi_list:[360],resolution:"1008x2244",min_android_version:15},
+  {group:"motorola",model_code:"moto g 5G (2022)",dpi_list:[306],resolution:"720x1431",min_android_version:12},
+  {group:"xiaomi",model_code:"Redmi Note 12",dpi_list:[440],resolution:"1080x2262",min_android_version:12},
+  {group:"oneplus",model_code:"OnePlus 11",dpi_list:[525],resolution:"1440x3216",min_android_version:13},
+];
+
+const android_versions={"11":30,"12":31,"13":33,"14":34,"15":35};
+const chrome_versions=["140.0.7299.0","139.0.7258.41","138.0.7204.157"];
+const instagram_builds=["385.0.0.47.74","386.0.0.46.84","387.0.0.33.85"];
+const languages=["en_US","en_GB","en_CA"];
+
+function randomBuild(){
+  const prefix=choice(["UP1A","TP1A","RP1A","RKQ1","SP1A"]);
+  const mid=randInt(100000,999999);
+  const end=randInt(1,999);
+  return `${prefix}.${mid}.${end}`;
+}
+
+function generateUserAgent(filterGroup='any',forcedLocale='any'){
+  let pool=devices.filter(d=>filterGroup==='any'||d.group===filterGroup);
+  const device=choice(pool.length>0?pool:devices);
+  const android_v=choice(Object.keys(android_versions).filter(v=>parseInt(v)>=device.min_android_version));
+  const chrome=choice(chrome_versions);
+  const instagram_ver=choice(instagram_builds);
+  const locale=forcedLocale!=='any'?forcedLocale:choice(languages);
+  const build_id=randomBuild();
+  return `Mozilla/5.0 (Linux; Android ${android_v}; ${device.model_code} Build/${build_id}; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Instagram/${instagram_ver} Chrome/${chrome} Mobile Safari/537.36 Android (${android_versions[android_v]}/${android_v}; ${choice(device.dpi_list)}dpi; ${device.resolution}; ${device.model_code}; ${locale})`;
+}
+
+const previewEl=document.getElementById('preview');
+const qtyEl=document.getElementById('quantity');
+const genBtn=document.getElementById('generateBtn');
+const downloadBtn=document.getElementById('downloadBtn');
+const deviceFilterEl=document.getElementById('deviceFilter');
+const langOnlyEl=document.getElementById('langOnly');
+let lastGenerated=[];
+
+genBtn.addEventListener('click',()=>{
+  const qty=Math.min(5000,Math.max(1,parseInt(qtyEl.value||'5')));
+  const filter=deviceFilterEl.value||'any';
+  const locale=langOnlyEl.value||'any';
+  lastGenerated=[];
+  let previewText='';
+  for(let i=0;i<qty;i++){
+    const ua=generateUserAgent(filter,locale);
+    lastGenerated.push(ua);
+    previewText+=ua+'\n\n';
+  }
+  previewEl.textContent=previewText.trim();
+});
+
+downloadBtn.addEventListener('click',()=>{
+  if(!lastGenerated.length){alert('Generate first');return;}
+  const blob=new Blob([lastGenerated.join('\n\n')],{type:'text/plain;charset=utf-8'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download=`ua_cpa_${Date.now()}.txt`;
+  document.body.appendChild(a);a.click();a.remove();
+});
+
+document.getElementById('year').textContent=new Date().getFullYear();
+</script>
+</body>
+</html>
